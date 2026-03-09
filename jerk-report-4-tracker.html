@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JERK Report #4 — Agreements Under Pressure</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --position:    #4444DD;
+    --velocity:    #56C6A1;
+    --accel:       #FD9872;
+    --jerk:        #FF5050;
+    --bg:          #F7F5F0;
+    --surface:     #FFFFFF;
+    --ink:         #1A1A1A;
+    --ink-mid:     #555555;
+    --ink-light:   #999999;
+    --rule:        #E0DDD6;
+    --serif:       'DM Serif Display', Georgia, serif;
+    --sans:        'Instrument Sans', sans-serif;
+    --mono:        'DM Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--ink);
+    color: white;
+    padding: 40px 48px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 40px,
+      rgba(255,255,255,0.02) 40px,
+      rgba(255,255,255,0.02) 41px
+    );
+  }
+
+  .header-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.45);
+    margin-bottom: 12px;
+  }
+
+  header h1 {
+    font-family: var(--serif);
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 400;
+    line-height: 1.1;
+    margin-bottom: 8px;
+    position: relative;
+  }
+
+  header h1 em {
+    font-style: italic;
+    color: var(--accel);
+  }
+
+  .header-sub {
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    font-family: var(--mono);
+    position: relative;
+  }
+
+  .derivative-pills {
+    display: flex;
+    gap: 8px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+    position: relative;
+  }
+
+  .pill {
+    padding: 4px 12px;
+    border-radius: 2px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+
+  .pill-position { background: var(--position); color: white; }
+  .pill-velocity { background: var(--velocity); color: var(--ink); }
+  .pill-accel    { background: var(--accel);    color: var(--ink); }
+  .pill-jerk     { background: var(--jerk);     color: white; }
+
+  /* ── LAYOUT ── */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  /* ── DERIVATIVE STACK ── */
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    margin-bottom: 48px;
+  }
+
+  .stack-card {
+    background: var(--surface);
+    padding: 28px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stack-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .stack-card.position::before { background: var(--position); }
+  .stack-card.velocity::before { background: var(--velocity); }
+  .stack-card.accel::before    { background: var(--accel); }
+  .stack-card.jerk::before     { background: var(--jerk); }
+
+  .stack-layer {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .stack-card.position .stack-layer { color: var(--position); }
+  .stack-card.velocity .stack-layer { color: var(--velocity); }
+  .stack-card.accel    .stack-layer { color: var(--accel); }
+  .stack-card.jerk     .stack-layer { color: var(--jerk); }
+
+  .stack-metric {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 400;
+    line-height: 1.1;
+    margin-bottom: 2px;
+    color: var(--ink);
+  }
+
+  .stack-delta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-mid);
+    margin-bottom: 12px;
+  }
+
+  .stack-read {
+    font-size: 13px;
+    color: var(--ink-mid);
+    line-height: 1.5;
+    border-top: 1px solid var(--rule);
+    padding-top: 12px;
+    margin-top: 12px;
+  }
+
+  .status-dot {
+    display: inline-block;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  .dot-red    { background: var(--jerk); }
+  .dot-orange { background: var(--accel); }
+  .dot-green  { background: var(--velocity); }
+  .dot-blue   { background: var(--position); }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.4; }
+  }
+
+  /* ── SIGNAL ITEMS (jerk layer) ── */
+  .jerk-items { display: flex; flex-direction: column; gap: 8px; }
+
+  .jerk-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--ink-mid);
+    line-height: 1.4;
+  }
+
+  .jerk-num {
+    font-family: var(--mono);
+    color: var(--jerk);
+    font-size: 10px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    font-weight: 500;
+  }
+
+  /* ── EXPOSURE CHECKER ── */
+  .exposure-section {
+    margin-bottom: 48px;
+  }
+
+  .exposure-intro {
+    font-size: 14px;
+    color: var(--ink-mid);
+    margin-bottom: 24px;
+    max-width: 600px;
+    line-height: 1.6;
+  }
+
+  .checklist-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .check-group {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: 20px;
+  }
+
+  .check-group-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+    cursor: pointer;
+  }
+
+  .check-item input[type="checkbox"] {
+    appearance: none;
+    width: 16px; height: 16px;
+    border: 1.5px solid var(--rule);
+    border-radius: 2px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+
+  .check-item input[type="checkbox"]:checked {
+    background: var(--jerk);
+    border-color: var(--jerk);
+  }
+
+  .check-item input[type="checkbox"]:checked::after {
+    content: '✓';
+    position: absolute;
+    top: -1px; left: 2px;
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .check-item label {
+    font-size: 13px;
+    color: var(--ink-mid);
+    cursor: pointer;
+    line-height: 1.4;
+  }
+
+  /* ── EXPOSURE RESULT ── */
+  .exposure-result {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: 24px;
+    display: none;
+  }
+
+  .exposure-result.visible { display: block; }
+
+  .result-tier {
+    font-family: var(--serif);
+    font-size: 22px;
+    margin-bottom: 4px;
+  }
+
+  .result-desc {
+    font-size: 13px;
+    color: var(--ink-mid);
+    margin-bottom: 0;
+  }
+
+  .tier-low    { color: var(--velocity); }
+  .tier-medium { color: var(--accel); }
+  .tier-high   { color: var(--jerk); }
+
+  /* ── ACTIONS ── */
+  .actions-section {
+    margin-bottom: 48px;
+  }
+
+  .actions-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .actions-tab {
+    padding: 10px 20px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--ink-light);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.15s;
+  }
+
+  .actions-tab.active {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+  }
+
+  .actions-panel {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-top: none;
+    padding: 28px;
+  }
+
+  .actions-panel.active { display: block; }
+
+  .action-row {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule);
+    align-items: start;
+  }
+
+  .action-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .action-type {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+    text-align: center;
+    font-weight: 500;
+  }
+
+  .type-start { background: #E8F5F0; color: var(--velocity); }
+  .type-stop  { background: #FFF0EE; color: var(--jerk); }
+  .type-watch { background: #FFF6EE; color: #CC7A00; }
+
+  .action-text {
+    font-size: 13px;
+    color: var(--ink-mid);
+    line-height: 1.5;
+    padding-top: 2px;
+  }
+
+  .action-text strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* ── RESTART CURVE ── */
+  .restart-section {
+    margin-bottom: 48px;
+  }
+
+  .restart-card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: 32px;
+  }
+
+  .restart-intro {
+    font-size: 14px;
+    color: var(--ink-mid);
+    max-width: 580px;
+    margin-bottom: 32px;
+    line-height: 1.6;
+  }
+
+  .metric-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    margin-bottom: 24px;
+  }
+
+  .metric-cell {
+    background: var(--surface);
+    padding: 20px;
+  }
+
+  .metric-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    margin-bottom: 8px;
+  }
+
+  .metric-value {
+    font-family: var(--serif);
+    font-size: 24px;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .metric-status {
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .metric-status.critical { color: var(--jerk); }
+  .metric-status.stressed { color: #CC7A00; }
+  .metric-status.holding  { color: var(--velocity); }
+
+  .watch-note {
+    background: #FFF8F0;
+    border-left: 3px solid var(--accel);
+    padding: 16px 20px;
+    font-size: 13px;
+    color: var(--ink-mid);
+    line-height: 1.5;
+  }
+
+  .watch-note strong {
+    color: var(--ink);
+    display: block;
+    margin-bottom: 4px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ── AGREEMENTS TABLE ── */
+  .agreements-section {
+    margin-bottom: 48px;
+  }
+
+  .agreement-row {
+    display: grid;
+    grid-template-columns: 1fr 100px 1fr;
+    gap: 16px;
+    padding: 14px 20px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-top: none;
+    align-items: center;
+    transition: background 0.1s;
+  }
+
+  .agreement-row:first-of-type {
+    border-top: 1px solid var(--rule);
+  }
+
+  .agreement-row:hover { background: #FAFAF8; }
+
+  .agreement-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .agreement-note {
+    font-size: 12px;
+    color: var(--ink-light);
+    margin-top: 2px;
+  }
+
+  .agreement-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 2px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-align: center;
+    font-weight: 500;
+  }
+
+  .badge-critical { background: #FFF0EE; color: var(--jerk); }
+  .badge-stressed { background: #FFF6EE; color: #CC7A00; }
+  .badge-holding  { background: #E8F5F0; color: #2A8A6A; }
+
+  .agreement-implication {
+    font-size: 12px;
+    color: var(--ink-mid);
+    line-height: 1.4;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--rule);
+    padding: 24px;
+    text-align: center;
+  }
+
+  .footer-text {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-light);
+    letter-spacing: 0.05em;
+  }
+
+  .footer-text a {
+    color: var(--position);
+    text-decoration: none;
+  }
+
+  /* ── UPDATED TAG ── */
+  .updated-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-light);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  /* ── SECTION SPACING ── */
+  .section-block { margin-bottom: 48px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    header { padding: 28px 20px 24px; }
+    main { padding: 24px 16px 60px; }
+    .action-row { grid-template-columns: 1fr; gap: 6px; }
+    .agreement-row { grid-template-columns: 1fr 80px; }
+    .agreement-implication { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════ HEADER -->
+<header>
+  <div class="header-eyebrow">The JERK Report — Issue #4 · March 2026</div>
+  <h1>Agreements <em>Under Pressure</em></h1>
+  <div class="header-sub">designrosetta.com · Updated weekly · Signal read for small business owners</div>
+  <div class="derivative-pills">
+    <span class="pill pill-position">Position</span>
+    <span class="pill pill-velocity">Velocity</span>
+    <span class="pill pill-accel">Acceleration</span>
+    <span class="pill pill-jerk">Jerk</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- ── CONTEXT NOTE ── -->
+  <div style="background:#fff;border:1px solid var(--rule);border-left:3px solid var(--position);padding:14px 20px;margin-bottom:32px;font-size:13px;color:var(--ink-mid);font-family:var(--sans);line-height:1.5;">
+    This is the visual tracker for <strong style="color:var(--ink);">Jerk Report #4</strong> — the signals behind the story, made interactive.
+    Read the full issue at <a href="https://designrosetta.com/jerkreport" style="color:var(--position);text-decoration:none;font-weight:500;">designrosetta.com/jerkreport</a>.
+  </div>
+
+  <!-- ═══════════════════════════════════════════ DERIVATIVE STACK -->
+  <div class="section-block">
+    <div class="section-label">Section 01 — The Four-Layer Read · Iran War &amp; Supply Chain · Week of Mar 9, 2026</div>
+    <div class="stack-grid" id="stackGrid">
+      <!-- Cards injected by JS from DATA -->
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════ AGREEMENTS MONITOR -->
+  <div class="section-block agreements-section">
+    <div class="section-label">Section 02 — Agreements Monitor · What We Took For Granted</div>
+    <div id="agreementsTable"><!-- injected --></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════ EXPOSURE CHECKER -->
+  <div class="section-block exposure-section">
+    <div class="section-label">Section 03 — Your Exposure · Check What Applies To Your Business</div>
+    <p class="exposure-intro">Not every business feels this equally. Check the boxes that apply. The output tells you which tier of actions to prioritize.</p>
+    <div class="checklist-grid" id="checklistGrid"><!-- injected --></div>
+    <div class="exposure-result" id="exposureResult">
+      <div class="result-tier" id="resultTier">—</div>
+      <div class="result-desc" id="resultDesc">—</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════ ACTIONS -->
+  <div class="section-block actions-section">
+    <div class="section-label">Section 04 — Start / Stop / Watch · Actions By Time Horizon</div>
+    <div class="actions-tabs">
+      <button class="actions-tab active" onclick="switchTab('thisWeek', this)">This Week</button>
+      <button class="actions-tab" onclick="switchTab('thirtyDays', this)">Next 30 Days</button>
+      <button class="actions-tab" onclick="switchTab('sixtyDays', this)">60+ Days</button>
+    </div>
+    <div id="actionsContainer"><!-- injected --></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════ RESTART CURVE -->
+  <div class="section-block restart-section">
+    <div class="section-label">Section 05 — The Restart Curve · Watch This, Not The Headlines</div>
+    <div class="restart-card">
+      <p class="restart-intro">When these numbers move, the first and second order effects begin to unwind. This is your signal to exhale — or to prepare for the next wave. Updated weekly.</p>
+      <div class="metric-row" id="metricsRow"><!-- injected --></div>
+      <div class="watch-note">
+        <strong>Why the restart curve matters</strong>
+        When the Strait of Hormuz reopens to commercial traffic, oil production restarts, but damaged oilfields take days to weeks to return to normal output. The price relief lags the reopening. Watch tanker traffic first. Watch prices second. They will not move together.
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <p class="footer-text">
+    The JERK Report · Free weekly signal read · <a href="https://designrosetta.com/jerkreport">designrosetta.com/jerkreport</a> · Rose Thun, Design Rosetta
+  </p>
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// DATA OBJECT — update this each week, touch nothing else
+// ═══════════════════════════════════════════════════════
+const DATA = {
+
+  updated: "March 9, 2026",
+
+  // ── DERIVATIVE STACK ──────────────────────────────
+  stack: [
+    {
+      layer: "Position",
+      cls: "position",
+      metric: "$104",
+      delta: "Brent crude · up 30%+ since Feb 28",
+      read: "Oil above $100 for the first time since Russia invaded Ukraine. Gas $3.41 nationally, up 43¢ in one week. Diesel $4.51, up 75¢. Three AWS data centers in Bahrain and UAE struck and offline.",
+      status: { dot: "dot-red", label: "Active disruption" }
+    },
+    {
+      layer: "Velocity",
+      cls: "velocity",
+      metric: "~Zero",
+      delta: "Hormuz tanker traffic · down from 70% to near-zero in 4 days",
+      read: "Over 150 ships anchored outside the Strait waiting. Both the Red Sea and Hormuz chokepoints closed simultaneously — first time in modern history. Rate of change still accelerating.",
+      status: { dot: "dot-red", label: "Accelerating" }
+    },
+    {
+      layer: "Acceleration",
+      cls: "accel",
+      metric: "10–11 days",
+      delta: "Taiwan LNG reserves at normal consumption",
+      read: "Qatar supplies ~30% of Taiwan's liquefied natural gas (LNG). TSMC uses 9% of Taiwan's electricity and makes 90% of the world's advanced chips. Hormuz closed → LNG stalls → power stress → chip supply tightens. Lead times will move before prices do.",
+      status: { dot: "dot-orange", label: "Building pressure" }
+    },
+    {
+      layer: "Jerk",
+      cls: "jerk",
+      metric: "3 signals",
+      delta: "Earliest warning layer — what changes how fast acceleration moves",
+      read: "",
+      jerkItems: [
+        { n: "01", text: "Repair ships cannot reach damaged undersea cables. Anything broken stays broken. Damage compounds without anyone making it worse." },
+        { n: "02", text: "CISA — the US cyber defense agency — is managing furloughs, a management reshuffle, and a partial government shutdown simultaneously. The defense layer is thin exactly when the threat is high." },
+        { n: "03", text: "Official position: targeted operation. The derivatives — oil above $100, two chokepoints closed, data centers struck — say otherwise. When position diverges from the signal, the gap is where the real risk lives." }
+      ],
+      status: { dot: "dot-red", label: "Critical" }
+    }
+  ],
+
+  // ── AGREEMENTS MONITOR ────────────────────────────
+  agreements: [
+    {
+      name: "Open shipping lanes",
+      note: "Strait of Hormuz + Red Sea",
+      status: "critical",
+      badge: "Critical",
+      implication: "Both chokepoints closed simultaneously for the first time. 20% of world oil supply halted. Repair vessels cannot safely operate in either passage."
+    },
+    {
+      name: "Global trade rules",
+      note: "Tariff agreements, WTO framework",
+      status: "stressed",
+      badge: "Stressed",
+      implication: "Tariff bills for mid-size US businesses tripled in 2025. Rules rewritten in 48-hour windows. Planning horizons compressed to near-zero."
+    },
+    {
+      name: "AI governance rules",
+      note: "Anthropic / Pentagon standoff",
+      status: "stressed",
+      badge: "Stressed",
+      implication: "AI systems were reportedly used to select targets in Iran the same week a ban was issued. The agreement about what AI can be used for is actively being contested."
+    },
+    {
+      name: "Internet neutrality",
+      note: "DNS governance, routing agreements",
+      status: "stressed",
+      badge: "Stressed",
+      implication: "Internet governance bodies under political pressure. The internet is an agreement, not a law. It could fragment along geopolitical lines."
+    },
+    {
+      name: "Dollar reserve status",
+      note: "Global reserve currency agreement",
+      status: "holding",
+      badge: "Holding",
+      implication: "War spending adds pressure. Reserve status not immediately threatened but every major conflict test adds stress to the underlying agreement."
+    },
+    {
+      name: "SWIFT financial network",
+      note: "200-country banking messaging system",
+      status: "holding",
+      badge: "Holding",
+      implication: "The plumbing behind almost every international transaction. Holding currently but has been used as a sanctions weapon — which means it can be."
+    },
+    {
+      name: "GPS positioning",
+      note: "US-operated global navigation",
+      status: "holding",
+      badge: "Holding",
+      implication: "A US military agreement extended to global civilian use. Unquestioned until it isn't. A reminder that infrastructure and agreement are not the same thing."
+    }
+  ],
+
+  // ── EXPOSURE CHECKLIST ────────────────────────────
+  checkGroups: [
+    {
+      title: "Fuel & Delivery",
+      items: [
+        { id: "c1", label: "You or your vendors drive to deliver products or services", weight: 2 },
+        { id: "c2", label: "Your business depends on diesel-powered trucking or freight", weight: 2 },
+        { id: "c3", label: "You've absorbed fuel cost increases rather than passing them on", weight: 1 }
+      ]
+    },
+    {
+      title: "Hardware & Technology",
+      items: [
+        { id: "c4", label: "You planned a hardware refresh (laptops, POS, networking) in the next 6 months", weight: 2 },
+        { id: "c5", label: "Your business would break if a key cloud platform went down for 24+ hours", weight: 2 },
+        { id: "c6", label: "You use AI tools (Claude, ChatGPT, Gemini) in daily workflow", weight: 1 }
+      ]
+    },
+    {
+      title: "Supply Chain",
+      items: [
+        { id: "c7", label: "You order physical goods that ship from Asia or through the Gulf region", weight: 2 },
+        { id: "c8", label: "You use pharmaceuticals or medical supplies with Indian generic supply chains", weight: 2 },
+        { id: "c9", label: "Your packaging or supplies contain plastic or rubber components", weight: 1 }
+      ]
+    },
+    {
+      title: "Customers & Revenue",
+      items: [
+        { id: "c10", label: "Your customers are consumers (B2C) who feel gas price increases directly", weight: 2 },
+        { id: "c11", label: "Your revenue is sensitive to consumer confidence or discretionary spending", weight: 2 },
+        { id: "c12", label: "You are a federal contractor or significantly federal-adjacent (Maryland)", weight: 1 }
+      ]
+    }
+  ],
+
+  // ── TIER DEFINITIONS ──────────────────────────────
+  tiers: {
+    low: {
+      label: "Lower Exposure",
+      cls: "tier-low",
+      desc: "Your direct exposure is limited this week. Focus on the vendor lead-time conversation and keep an eye on consumer sentiment as the signal builds."
+    },
+    medium: {
+      label: "Medium Exposure",
+      cls: "tier-medium",
+      desc: "You're feeling this in at least one layer — fuel, tech, or customer confidence. Pull forward hardware purchases. Have the pricing conversation with key clients before you're forced to."
+    },
+    high: {
+      label: "High Exposure",
+      cls: "tier-high",
+      desc: "Multiple layers are hitting you simultaneously. Act on the this-week actions now. Build a 60-day cash buffer if you can. Audit your load-bearing agreements — the ones that would hurt most if they changed overnight."
+    }
+  },
+
+  // ── ACTIONS ───────────────────────────────────────
+  actions: {
+    thisWeek: [
+      { type: "start", text: "<strong>Call your three most critical vendors.</strong> One question: what's your lead time today versus 30 days ago. Write it down. That number is your velocity baseline." },
+      { type: "start", text: "<strong>Check your digital tool stack.</strong> Which platforms would break your workflow if they were down for 24 hours? Name them. Know your workarounds." },
+      { type: "watch", text: "<strong>Hormuz tanker traffic.</strong> When ships start moving again, the first and second order effects begin unwinding. That number — not the press briefings — is your signal to exhale." },
+      { type: "stop",  text: "<strong>Stop assuming your fuel costs are temporary.</strong> Analysts have Brent crude testing $120 if disruption continues two more weeks. Plan for $4+ gas as your base case, not your worst case." }
+    ],
+    thirtyDays: [
+      { type: "start", text: "<strong>Pull forward any hardware purchase planned for Q3.</strong> Laptops, POS terminals, routers, networking equipment. Lead times are extending. Prices are moving up. Buy before both get worse." },
+      { type: "start", text: "<strong>Build a 60-day cash buffer if you can.</strong> Not because the business is failing. Because the businesses that survive disruption are the ones that can absorb a bad month without cutting staff." },
+      { type: "watch", text: "<strong>Your next supplier quote.</strong> Lead times move before prices. Prices move before shortages. An unexplained quote increase is your acceleration signal — it means your vendor already knows something." },
+      { type: "stop",  text: "<strong>Stop deferring the pricing conversation.</strong> Your costs are up across fuel, supplies, and shipping. Have the conversation now. Raise prices with an honest explanation. Absorbing silently until you can't is how businesses disappear." }
+    ],
+    sixtyDays: [
+      { type: "start", text: "<strong>Audit your load-bearing agreements.</strong> List three things your business depends on that you've never questioned. Pick the one that would hurt most if it changed overnight. Ask: is this a law, or is this an agreement?" },
+      { type: "start", text: "<strong>Diversify your single-vendor dependencies.</strong> Any critical supplier, platform, or service you have no backup for is a jerk-level risk. Not because they'll fail — because conditions change and agreements shift." },
+      { type: "watch", text: "<strong>Consumer confidence indices.</strong> If this extends past 60 days, the third-order effect is spending pullback. Watch the FRED Consumer Confidence index. Your customers are making decisions based on mood, not just costs." },
+      { type: "stop",  text: "<strong>Stop treating this as a news story.</strong> The businesses that come through won't be the ones who predicted which agreements would hold. They'll be the ones who stopped assuming any of them were permanent." }
+    ]
+  },
+
+  // ── RESTART CURVE METRICS ─────────────────────────
+  restartMetrics: [
+    {
+      label: "Hormuz Tanker Traffic",
+      value: "~Zero",
+      status: "critical",
+      statusLabel: "Closed — IRGC blockade active"
+    },
+    {
+      label: "Brent Crude",
+      value: "$104",
+      status: "critical",
+      statusLabel: "Above $100 — first time since 2022"
+    },
+    {
+      label: "Taiwan LNG Reserves",
+      value: "10–11 days",
+      status: "stressed",
+      statusLabel: "Normal consumption — watching"
+    },
+    {
+      label: "Cable Repair Status",
+      value: "Halted",
+      status: "critical",
+      statusLabel: "Repair ships cannot operate safely"
+    },
+    {
+      label: "US Gas Price (national avg)",
+      value: "$3.41",
+      status: "stressed",
+      statusLabel: "Up 43¢ in one week"
+    },
+    {
+      label: "CISA Operational Status",
+      value: "Reduced",
+      status: "stressed",
+      statusLabel: "Furloughs + management reshuffle"
+    }
+  ]
+
+}; // end DATA
+
+
+// ═══════════════════════════════════════════════════════
+// RENDER FUNCTIONS — don't touch these when updating data
+// ═══════════════════════════════════════════════════════
+
+function renderStack() {
+  const grid = document.getElementById('stackGrid');
+  grid.innerHTML = DATA.stack.map(card => {
+    const readHtml = card.jerkItems
+      ? `<div class="jerk-items">${card.jerkItems.map(ji =>
+          `<div class="jerk-item"><span class="jerk-num">${ji.n}</span><span>${ji.text}</span></div>`
+        ).join('')}</div>`
+      : `<div class="stack-read">${card.read}</div>`;
+
+    return `
+      <div class="stack-card ${card.cls}">
+        <div class="stack-layer">${card.layer}</div>
+        <div class="stack-metric">${card.metric}</div>
+        <div class="stack-delta">${card.delta}</div>
+        <div class="stack-read" style="margin-top:0; border-top: 1px solid var(--rule); padding-top: 12px;">
+          <span class="status-dot ${card.status.dot}"></span>
+          <span style="font-family:var(--mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-light)">${card.status.label}</span>
+        </div>
+        ${readHtml}
+      </div>`;
+  }).join('');
+}
+
+function renderAgreements() {
+  const table = document.getElementById('agreementsTable');
+  const header = `
+    <div class="agreement-row" style="background:#F7F5F0;font-family:var(--mono);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-light)">
+      <div>Agreement</div>
+      <div>Status</div>
+      <div style="display:none" class="hide-mobile">Implication for your business</div>
+    </div>`;
+  const rows = DATA.agreements.map(a => `
+    <div class="agreement-row">
+      <div>
+        <div class="agreement-name">${a.name}</div>
+        <div class="agreement-note">${a.note}</div>
+      </div>
+      <div><span class="agreement-badge badge-${a.status}">${a.badge}</span></div>
+      <div class="agreement-implication">${a.implication}</div>
+    </div>`).join('');
+  table.innerHTML = header + rows;
+}
+
+function renderChecklist() {
+  const grid = document.getElementById('checklistGrid');
+  grid.innerHTML = DATA.checkGroups.map(group => `
+    <div class="check-group">
+      <div class="check-group-title">${group.title}</div>
+      ${group.items.map(item => `
+        <div class="check-item">
+          <input type="checkbox" id="${item.id}" data-weight="${item.weight}" onchange="updateExposure()">
+          <label for="${item.id}">${item.label}</label>
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+function updateExposure() {
+  const boxes = document.querySelectorAll('#checklistGrid input[type="checkbox"]:checked');
+  let score = 0;
+  boxes.forEach(b => score += parseInt(b.dataset.weight));
+
+  const result = document.getElementById('exposureResult');
+  const tierEl = document.getElementById('resultTier');
+  const descEl = document.getElementById('resultDesc');
+
+  let tier;
+  if (score === 0) { result.classList.remove('visible'); return; }
+  if (score <= 3)  tier = DATA.tiers.low;
+  else if (score <= 7) tier = DATA.tiers.medium;
+  else tier = DATA.tiers.high;
+
+  tierEl.textContent = tier.label;
+  tierEl.className = `result-tier ${tier.cls}`;
+  descEl.textContent = tier.desc;
+  result.classList.add('visible');
+  result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function renderActions() {
+  const container = document.getElementById('actionsContainer');
+  const panels = Object.entries(DATA.actions).map(([key, actions]) => `
+    <div class="actions-panel ${key === 'thisWeek' ? 'active' : ''}" id="panel-${key}">
+      ${actions.map(a => `
+        <div class="action-row">
+          <span class="action-type type-${a.type}">${a.type}</span>
+          <div class="action-text">${a.text}</div>
+        </div>`).join('')}
+    </div>`).join('');
+  container.innerHTML = panels;
+}
+
+function switchTab(key, btn) {
+  document.querySelectorAll('.actions-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.actions-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(`panel-${key}`).classList.add('active');
+}
+
+function renderMetrics() {
+  const row = document.getElementById('metricsRow');
+  row.innerHTML = DATA.restartMetrics.map(m => `
+    <div class="metric-cell">
+      <div class="metric-label">${m.label}</div>
+      <div class="metric-value">${m.value}</div>
+      <div class="metric-status ${m.status}">
+        <span class="status-dot dot-${m.status === 'critical' ? 'red' : m.status === 'stressed' ? 'orange' : 'green'}"></span>
+        ${m.statusLabel}
+      </div>
+    </div>`).join('');
+}
+
+// ── INIT ──────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  renderStack();
+  renderAgreements();
+  renderChecklist();
+  renderActions();
+  renderMetrics();
+});
+</script>
+</body>
+</html>
